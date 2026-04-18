@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EngineX — AI Engineering Solver</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181b22;
+    --border: #252830;
+    --accent: #00e5a0;
+    --accent2: #ff6b35;
+    --accent3: #4d9fff;
+    --text: #e8eaf0;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+    --glow: rgba(0, 229, 160, 0.15);
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,12,16,0.8);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #000;
+    font-weight: 700;
+  }
+
+  .logo span.accent { color: var(--accent); }
+
+  .badge {
+    font-size: 0.65rem;
+    font-family: var(--font-mono);
+    background: rgba(0,229,160,0.1);
+    border: 1px solid rgba(0,229,160,0.3);
+    color: var(--accent);
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 60px 20px 40px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 .line2 {
+    color: var(--accent);
+    display: block;
+  }
+
+  .hero p {
+    color: var(--text-dim);
+    font-size: 1rem;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  /* Subject chips */
+  .subjects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 24px;
+    padding: 0 20px;
+  }
+
+  .chip {
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: var(--surface);
+    transition: all 0.2s;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    cursor: default;
+  }
+
+  /* Main card */
+  .main {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 40px auto 60px;
+    padding: 0 20px;
+  }
+
+  .solver-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,229,160,0.05);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+
+  .card-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-left: 8px;
+  }
+
+  .card-body { padding: 28px; }
+
+  /* Input zone */
+  .input-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .label {
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .label::before {
+    content: '//';
+    opacity: 0.5;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    padding: 16px;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    line-height: 1.6;
+  }
+
+  textarea::placeholder { color: var(--text-muted); }
+
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    background: var(--bg);
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.04);
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+
+  .upload-text {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .upload-text strong {
+    color: var(--accent);
+  }
+
+  .upload-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    opacity: 0.6;
+  }
+
+  /* Preview */
+  #image-preview-wrap {
+    display: none;
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  #image-preview {
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .remove-img {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .remove-img:hover { color: #ff6b6b; border-color: #ff6b6b; }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Solve button */
+  .solve-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .solve-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .solve-btn:hover::before { transform: translateX(100%); }
+  .solve-btn:hover { background: #00ffb3; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,229,160,0.3); }
+  .solve-btn:active { transform: translateY(0); }
+  .solve-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-icon { font-size: 1.2rem; }
+
+  /* Result area */
+  #result-section {
+    margin-top: 24px;
+    display: none;
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .result-title {
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .result-title::before { content: '//'; opacity: 0.5; }
+
+  .subject-tag {
+    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(77,159,255,0.15);
+    border: 1px solid rgba(77,159,255,0.3);
+    color: var(--accent3);
+  }
+
+  .result-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 600px;
+    overflow-y: auto;
+  }
+
+  .result-box::-webkit-scrollbar { width: 6px; }
+  .result-box::-webkit-scrollbar-track { background: transparent; }
+  .result-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Rendered result styles */
+  .step-block {
+    margin-bottom: 20px;
+    padding: 16px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent);
+    animation: fadeInUp 0.3s ease both;
+  }
+
+  .step-block.formula-block { border-left-color: var(--accent2); }
+  .step-block.answer-block {
+    border-left-color: var(--accent);
+    background: rgba(0,229,160,0.07);
+    border: 1px solid rgba(0,229,160,0.2);
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-num {
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+
+  .step-content {
+    color: var(--text);
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+
+  .formula-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin: 8px 0;
+    color: var(--accent2);
+    font-size: 0.9rem;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .unit-tag {
+    display: inline-block;
+    background: rgba(77,159,255,0.1);
+    border: 1px solid rgba(77,159,255,0.2);
+    color: var(--accent3);
+    font-size: 0.75rem;
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin: 0 2px;
+  }
+
+  .final-answer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: rgba(0,229,160,0.08);
+    border: 1px solid rgba(0,229,160,0.25);
+    border-radius: var(--radius-sm);
+    margin-top: 8px;
+  }
+
+  .final-answer .answer-label {
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .final-answer .answer-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    font-family: var(--font-mono);
+  }
+
+  /* Loading */
+  .loading-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .loading-step {
+    color: var(--accent);
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+
+  /* Error */
+  .error-box {
+    padding: 16px 20px;
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.3);
+    border-radius: var(--radius-sm);
+    color: var(--accent2);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header { padding: 14px 16px; }
+    .hero { padding: 40px 16px 24px; }
+    .card-body { padding: 16px; }
+    .main { padding: 0 12px; margin: 24px auto 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚙</div>
+    Engin<span class="accent">X</span>
+  </div>
+  <span class="badge">AI SOLVER v2.0</span>
+</header>
+
+<section class="hero">
+  <h1>
+    Engineering Problems
+    <span class="line2">Solved Instantly.</span>
+  </h1>
+  <p>Paste any problem or upload a photo — the solver detects the subject, shows formulas, units, and walks you through every step.</p>
+  <div class="subjects">
+    <span class="chip">⚡ Circuits</span>
+    <span class="chip">🔧 Mechanics</span>
+    <span class="chip">🌊 Fluid Dynamics</span>
+    <span class="chip">🔥 Thermodynamics</span>
+    <span class="chip">📐 Statics</span>
+    <span class="chip">🏗 Structural</span>
+    <span class="chip">📡 Signals</span>
+    <span class="chip">⚙ Dynamics</span>
+    <span class="chip">🧲 Electromagnetics</span>
+    <span class="chip">🧪 Materials</span>
+  </div>
+</section>
+
+<main class="main">
+  <div class="solver-card">
+    <div class="card-header">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+      <span class="card-title">engineering-solver.sh — active</span>
+    </div>
+
+    <div class="card-body">
+      <div class="input-zone">
+
+        <!-- Text Input -->
+        <div>
+          <div class="label">Problem Input</div>
+          <textarea id="problem-input" placeholder="e.g. A 10Ω resistor and 20Ω resistor are connected in parallel across a 12V battery. Find the total current drawn from the battery.
+
+Or describe any engineering problem — mechanics, fluids, thermodynamics, circuits, structural..."></textarea>
+        </div>
+
+        <div class="divider">or upload image</div>
+
+        <!-- Image Upload -->
+        <div>
+          <div class="label">Image Upload</div>
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="image-input" accept="image/*">
+            <div class="upload-icon">📷</div>
+            <div class="upload-text">
+              <strong>Click to upload</strong> or drag & drop
+            </div>
+            <div class="upload-sub">PNG, JPG, WEBP — handwritten or printed problems</div>
+          </div>
+          <div id="image-preview-wrap">
+            <img id="image-preview" alt="Uploaded problem">
+            <button class="remove-img" id="remove-img" title="Remove image">✕</button>
+          </div>
+        </div>
+
+        <!-- Solve Button -->
+        <button class="solve-btn" id="solve-btn" onclick="solveProblem()">
+          <span class="btn-icon">⚡</span>
+          Solve Step-by-Step
+        </button>
+
+      </div>
+
+      <!-- Result Section -->
+      <div id="result-section">
+        <div class="result-header">
+          <span class="result-title">Solution Output</span>
+          <span class="subject-tag" id="subject-tag">Detecting...</span>
+        </div>
+        <div id="result-box" class="result-box"></div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  Powered by <a href="https://claude.ai" target="_blank">Claude AI</a> · EngineX Solver · Free &amp; Open
+</footer>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+let uploadedImageBase64 = null;
+let uploadedImageType = null;
+
+// ── Image handling ─────────────────────────────────────────────
+const imageInput = document.getElementById('image-input');
+const previewWrap = document.getElementById('image-preview-wrap');
+const preview = document.getElementById('image-preview');
+const uploadZone = document.getElementById('upload-zone');
+
+imageInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  loadImage(file);
+});
+
+uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) loadImage(file);
+});
+
+function loadImage(file) {
+  uploadedImageType = file.type;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    uploadedImageBase64 = ev.target.result.split(',')[1];
+    preview.src = ev.target.result;
+    previewWrap.style.display = 'block';
+    uploadZone.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('remove-img').addEventListener('click', () => {
+  uploadedImageBase64 = null;
+  uploadedImageType = null;
+  preview.src = '';
+  previewWrap.style.display = 'none';
+  uploadZone.style.display = 'block';
+  imageInput.value = '';
+});
+
+// ── Main solver ────────────────────────────────────────────────
+async function solveProblem() {
+  const text = document.getElementById('problem-input').value.trim();
+
+  if (!text && !uploadedImageBase64) {
+    flashInput();
+    return;
+  }
+
+  const btn = document.getElementById('solve-btn');
+  const resultSection = document.getElementById('result-section');
+  const resultBox = document.getElementById('result-box');
+  const subjectTag = document.getElementById('subject-tag');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:20px;height:20px;border-width:2px;margin:0;flex-shrink:0"></span> Solving...';
+  resultSection.style.display = 'block';
+  subjectTag.textContent = 'Detecting...';
+  resultBox.innerHTML = loadingHTML();
+
+  // Build message content
+  const content = [];
+
+  if (uploadedImageBase64) {
+    content.push({
+      type: "image",
+      source: { type: "base64", media_type: uploadedImageType || "image/jpeg", data: uploadedImageBase64 }
+    });
+  }
+
+  const promptText = buildPrompt(text);
+  content.push({ type: "text", text: promptText });
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API error ${response.status}`);
+    }
+
+    const data = await response.json();
+    const raw = data.content.map(c => c.text || '').join('');
+    renderResult(raw, resultBox, subjectTag);
+
+  } catch (err) {
+    resultBox.innerHTML = `<div class="error-box">⚠ Error: ${escHtml(err.message)}<br><br>Make sure you're using EngineX through the Claude.ai interface where the API is available.</div>`;
+    subjectTag.textContent = 'Error';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span class="btn-icon">⚡</span> Solve Step-by-Step';
+  resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ── Prompt builder ─────────────────────────────────────────────
+function buildPrompt(text) {
+  return `You are EngineX, an expert engineering problem solver. ${text ? `The problem is: "${text}"` : 'Analyze the image and identify the engineering problem.'}
+
+Respond ONLY in this exact JSON format (no markdown, no code fences, pure JSON):
+{
+  "subject": "short subject name e.g. DC Circuits / Fluid Mechanics / Statics",
+  "given": ["list of given values with units"],
+  "find": "what we need to find",
+  "steps": [
+    {
+      "title": "Step title",
+      "explanation": "Clear explanation of this step",
+      "formula": "Formula if applicable, else empty string",
+      "calculation": "Numerical calculation if applicable, else empty string",
+      "result": "Result of this step with units if applicable, else empty string"
+    }
+  ],
+  "final_answer": "The final numerical answer with units",
+  "notes": "Any important assumptions or notes"
+}
+
+Rules:
+- Always include units (SI preferred unless problem specifies)
+- Show every formula before substituting numbers
+- Each step must be self-contained and clear
+- Use proper engineering notation
+- If the problem is ambiguous, state assumptions`;
+}
+
+// ── Render result ──────────────────────────────────────────────
+function renderResult(raw, box, tagEl) {
+  let parsed;
+  try {
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    parsed = JSON.parse(cleaned);
+  } catch {
+    // fallback: show raw
+    box.innerHTML = `<div class="step-block"><div class="step-content">${escHtml(raw)}</div></div>`;
+    tagEl.textContent = 'General';
+    return;
+  }
+
+  tagEl.textContent = parsed.subject || 'Engineering';
+
+  let html = '';
+  let delay = 0;
+
+  // Given
+  if (parsed.given?.length) {
+    html += stepHTML('📋 Given Values', parsed.given.map(g => `• ${escHtml(g)}`).join('\n'), '', '', '', delay, '');
+    delay += 60;
+  }
+
+  // Find
+  if (parsed.find) {
+    html += stepHTML('🎯 Find', escHtml(parsed.find), '', '', '', delay, '');
+    delay += 60;
+  }
+
+  // Steps
+  if (parsed.steps?.length) {
+    parsed.steps.forEach((s, i) => {
+      const formulaHtml = s.formula ? `<div class="formula-box">📐 ${escHtml(s.formula)}</div>` : '';
+      const calcHtml = s.calculation ? `<div class="formula-box" style="color:var(--accent3)">🔢 ${escHtml(s.calculation)}</div>` : '';
+      const resultHtml = s.result ? `<span class="unit-tag">→ ${escHtml(s.result)}</span>` : '';
+      const content = `${escHtml(s.explanation)}${formulaHtml ? '\n' : ''}${formulaHtml}${calcHtml}${resultHtml ? '\n' : ''}${resultHtml}`;
+      html += stepHTML(`Step ${i+1}: ${escHtml(s.title)}`, '', s.formula, s.calculation, s.result, delay, s.explanation);
+      delay += 80;
+    });
+  }
+
+  // Final answer
+  if (parsed.final_answer) {
+    html += `<div class="step-block answer-block" style="animation-delay:${delay}ms">
+      <div class="step-num">✅ Final Answer</div>
+      <div class="final-answer">
+        <span class="answer-label">RESULT</span>
+        <span class="answer-value">${escHtml(parsed.final_answer)}</span>
+      </div>
+    </div>`;
+    delay += 80;
+  }
+
+  // Notes
+  if (parsed.notes) {
+    html += `<div class="step-block" style="animation-delay:${delay}ms;border-left-color:var(--text-muted)">
+      <div class="step-num">📝 Notes & Assumptions</div>
+      <div class="step-content">${escHtml(parsed.notes)}</div>
+    </div>`;
+  }
+
+  box.innerHTML = html;
+}
+
+function stepHTML(title, simple, formula, calculation, result, delay, explanation) {
+  const formulaHtml = formula ? `<div class="formula-box">📐 ${escHtml(formula)}</div>` : '';
+  const calcHtml = calculation ? `<div class="formula-box" style="color:var(--accent3)">🔢 ${escHtml(calculation)}</div>` : '';
+  const resultHtml = result ? `<span class="unit-tag">→ ${escHtml(result)}</span>` : '';
+  const bodyHtml = explanation
+    ? `<div class="step-content">${escHtml(explanation)}</div>${formulaHtml}${calcHtml}${resultHtml ? '<div style="margin-top:8px">' + resultHtml + '</div>' : ''}`
+    : `<div class="step-content" style="white-space:pre-line">${simple}</div>`;
+
+  return `<div class="step-block" style="animation-delay:${delay}ms">
+    <div class="step-num">${title}</div>
+    ${bodyHtml}
+  </div>`;
+}
+
+// ── Helpers ────────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function loadingHTML() {
+  const steps = ['Detecting engineering domain...', 'Identifying formulas...', 'Running calculations...', 'Formatting solution...'];
+  return `<div class="loading-wrap">
+    <div class="spinner"></div>
+    <div class="loading-text">
+      Processing your problem
+      <span class="loading-step" id="loading-step">${steps[0]}</span>
+    </div>
+  </div>`;
+}
+
+function flashInput() {
+  const ta = document.getElementById('problem-input');
+  const uz = document.getElementById('upload-zone');
+  [ta, uz].forEach(el => {
+    el.style.borderColor = 'var(--accent2)';
+    setTimeout(() => el.style.borderColor = '', 1000);
+  });
+}
+
+// Cycle loading messages
+setInterval(() => {
+  const el = document.getElementById('loading-step');
+  if (!el) return;
+  const steps = ['Detecting engineering domain...', 'Applying governing equations...', 'Running step-by-step calculations...', 'Formatting solution with units...'];
+  const cur = steps.indexOf(el.textContent);
+  el.textContent = steps[(cur + 1) % steps.length];
+}, 1800);
+</script>
+</body>
+</html>
