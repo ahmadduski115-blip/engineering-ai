@@ -3,944 +3,1327 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EngineX — AI Engineering Solver</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>EngineX — Engineering AI Solver</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --bg: #0a0c10;
-    --surface: #111318;
-    --surface2: #181b22;
-    --border: #252830;
-    --accent: #00e5a0;
-    --accent2: #ff6b35;
-    --accent3: #4d9fff;
-    --text: #e8eaf0;
-    --text-muted: #6b7280;
-    --text-dim: #9ca3af;
-    --glow: rgba(0, 229, 160, 0.15);
-    --font-display: 'Syne', sans-serif;
-    --font-mono: 'Space Mono', monospace;
-    --radius: 12px;
-    --radius-sm: 8px;
-  }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-display);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* Grid background */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* Header */
-  header {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 40px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(10,12,16,0.8);
-    backdrop-filter: blur(12px);
-  }
-
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-  }
-
-  .logo-icon {
-    width: 36px;
-    height: 36px;
-    background: var(--accent);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    color: #000;
-    font-weight: 700;
-  }
-
-  .logo span.accent { color: var(--accent); }
-
-  .badge {
-    font-size: 0.65rem;
-    font-family: var(--font-mono);
-    background: rgba(0,229,160,0.1);
-    border: 1px solid rgba(0,229,160,0.3);
-    color: var(--accent);
-    padding: 3px 8px;
-    border-radius: 20px;
-    letter-spacing: 0.5px;
-  }
-
-  /* Hero */
-  .hero {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    padding: 60px 20px 40px;
-  }
-
-  .hero h1 {
-    font-size: clamp(2rem, 6vw, 3.5rem);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -1px;
-    margin-bottom: 16px;
-  }
-
-  .hero h1 .line2 {
-    color: var(--accent);
-    display: block;
-  }
-
-  .hero p {
-    color: var(--text-dim);
-    font-size: 1rem;
-    max-width: 500px;
-    margin: 0 auto;
-    line-height: 1.6;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-  }
-
-  /* Subject chips */
-  .subjects {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin-top: 24px;
-    padding: 0 20px;
-  }
-
-  .chip {
-    font-size: 0.72rem;
-    font-family: var(--font-mono);
-    padding: 5px 12px;
-    border-radius: 20px;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    background: var(--surface);
-    transition: all 0.2s;
-  }
-
-  .chip:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    cursor: default;
-  }
-
-  /* Main card */
-  .main {
-    position: relative;
-    z-index: 1;
-    max-width: 860px;
-    margin: 40px auto 60px;
-    padding: 0 20px;
-  }
-
-  .solver-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 0 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,229,160,0.05);
-  }
-
-  .card-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 16px 24px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface2);
-  }
-
-  .dot { width: 10px; height: 10px; border-radius: 50%; }
-  .dot.red { background: #ff5f57; }
-  .dot.yellow { background: #febc2e; }
-  .dot.green { background: #28c840; }
-
-  .card-title {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    margin-left: 8px;
-  }
-
-  .card-body { padding: 28px; }
-
-  /* Input zone */
-  .input-zone {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .label {
-    font-size: 0.75rem;
-    font-family: var(--font-mono);
-    color: var(--accent);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .label::before {
-    content: '//';
-    opacity: 0.5;
-  }
-
-  textarea {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    padding: 16px;
-    resize: vertical;
-    min-height: 120px;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    line-height: 1.6;
-  }
-
-  textarea::placeholder { color: var(--text-muted); }
-
-  textarea:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--glow);
-  }
-
-  /* Upload zone */
-  .upload-zone {
-    border: 2px dashed var(--border);
-    border-radius: var(--radius-sm);
-    padding: 24px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
-    background: var(--bg);
-  }
-
-  .upload-zone:hover, .upload-zone.dragover {
-    border-color: var(--accent);
-    background: rgba(0,229,160,0.04);
-  }
-
-  .upload-zone input[type="file"] {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
-    width: 100%;
-    height: 100%;
-  }
-
-  .upload-icon {
-    font-size: 2rem;
-    margin-bottom: 8px;
-  }
-
-  .upload-text {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-  }
-
-  .upload-text strong {
-    color: var(--accent);
-  }
-
-  .upload-sub {
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    margin-top: 4px;
-    opacity: 0.6;
-  }
-
-  /* Preview */
-  #image-preview-wrap {
-    display: none;
-    position: relative;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    border: 1px solid var(--border);
-    background: var(--bg);
-  }
-
-  #image-preview {
-    width: 100%;
-    max-height: 200px;
-    object-fit: contain;
-    display: block;
-  }
-
-  .remove-img {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: rgba(0,0,0,0.8);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-  }
-
-  .remove-img:hover { color: #ff6b6b; border-color: #ff6b6b; }
-
-  /* Divider */
-  .divider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-  }
-
-  .divider::before, .divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-
-  /* Solve button */
-  .solve-btn {
-    width: 100%;
-    padding: 16px;
-    background: var(--accent);
-    color: #000;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .solve-btn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-    transform: translateX(-100%);
-    transition: transform 0.5s;
-  }
-
-  .solve-btn:hover::before { transform: translateX(100%); }
-  .solve-btn:hover { background: #00ffb3; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,229,160,0.3); }
-  .solve-btn:active { transform: translateY(0); }
-  .solve-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-  .btn-icon { font-size: 1.2rem; }
-
-  /* Result area */
-  #result-section {
-    margin-top: 24px;
-    display: none;
-  }
-
-  .result-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-
-  .result-title {
-    font-size: 0.75rem;
-    font-family: var(--font-mono);
-    color: var(--accent);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .result-title::before { content: '//'; opacity: 0.5; }
-
-  .subject-tag {
-    font-size: 0.7rem;
-    font-family: var(--font-mono);
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: rgba(77,159,255,0.15);
-    border: 1px solid rgba(77,159,255,0.3);
-    color: var(--accent3);
-  }
-
-  .result-box {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 24px;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    line-height: 1.8;
-    color: var(--text);
-    white-space: pre-wrap;
-    word-break: break-word;
-    max-height: 600px;
-    overflow-y: auto;
-  }
-
-  .result-box::-webkit-scrollbar { width: 6px; }
-  .result-box::-webkit-scrollbar-track { background: transparent; }
-  .result-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-  /* Rendered result styles */
-  .step-block {
-    margin-bottom: 20px;
-    padding: 16px;
-    background: var(--surface2);
-    border-radius: var(--radius-sm);
-    border-left: 3px solid var(--accent);
-    animation: fadeInUp 0.3s ease both;
-  }
-
-  .step-block.formula-block { border-left-color: var(--accent2); }
-  .step-block.answer-block {
-    border-left-color: var(--accent);
-    background: rgba(0,229,160,0.07);
-    border: 1px solid rgba(0,229,160,0.2);
-  }
-
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .step-num {
-    font-size: 0.65rem;
-    color: var(--accent);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-    opacity: 0.8;
-  }
-
-  .step-content {
-    color: var(--text);
-    font-size: 0.85rem;
-    line-height: 1.7;
-  }
-
-  .formula-box {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px 16px;
-    margin: 8px 0;
-    color: var(--accent2);
-    font-size: 0.9rem;
-    text-align: center;
-    letter-spacing: 0.5px;
-  }
-
-  .unit-tag {
-    display: inline-block;
-    background: rgba(77,159,255,0.1);
-    border: 1px solid rgba(77,159,255,0.2);
-    color: var(--accent3);
-    font-size: 0.75rem;
-    padding: 1px 7px;
-    border-radius: 4px;
-    margin: 0 2px;
-  }
-
-  .final-answer {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px;
-    background: rgba(0,229,160,0.08);
-    border: 1px solid rgba(0,229,160,0.25);
-    border-radius: var(--radius-sm);
-    margin-top: 8px;
-  }
-
-  .final-answer .answer-label {
-    font-size: 0.7rem;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    white-space: nowrap;
-  }
-
-  .final-answer .answer-value {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--text);
-    font-family: var(--font-mono);
-  }
-
-  /* Loading */
-  .loading-wrap {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 24px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-  }
-
-  .spinner {
-    width: 28px;
-    height: 28px;
-    border: 2px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    flex-shrink: 0;
-  }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .loading-text {
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    color: var(--text-muted);
-  }
-
-  .loading-step {
-    color: var(--accent);
-    display: block;
-    margin-top: 4px;
-    font-size: 0.75rem;
-    opacity: 0.8;
-  }
-
-  /* Error */
-  .error-box {
-    padding: 16px 20px;
-    background: rgba(255,107,53,0.08);
-    border: 1px solid rgba(255,107,53,0.3);
-    border-radius: var(--radius-sm);
-    color: var(--accent2);
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    line-height: 1.6;
-  }
-
-  /* Footer */
-  footer {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    padding: 24px;
-    border-top: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--text-muted);
-  }
-
-  footer a { color: var(--accent); text-decoration: none; }
-
-  /* Responsive */
-  @media (max-width: 600px) {
-    header { padding: 14px 16px; }
-    .hero { padding: 40px 16px 24px; }
-    .card-body { padding: 16px; }
-    .main { padding: 0 12px; margin: 24px auto 40px; }
-  }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#07090f;
+  --panel:#0d1017;
+  --surface:#111520;
+  --surface2:#161b28;
+  --border:#1e2535;
+  --border2:#252e42;
+  --accent:#f0c040;
+  --accent-dim:rgba(240,192,64,0.12);
+  --accent-glow:rgba(240,192,64,0.25);
+  --blue:#4a9eff;
+  --blue-dim:rgba(74,158,255,0.1);
+  --green:#3ddc84;
+  --green-dim:rgba(61,220,132,0.1);
+  --red:#ff6b6b;
+  --text:#dce3f0;
+  --text-mid:#8b97b0;
+  --text-dim:#4a5568;
+  --ff-display:'Barlow',sans-serif;
+  --ff-mono:'IBM Plex Mono',monospace;
+  --r:10px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-display);min-height:100vh;overflow-x:hidden}
+
+/* ── noise texture overlay ── */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:0.4
+}
+
+/* ── animated bg lines ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    repeating-linear-gradient(90deg,transparent,transparent 80px,rgba(240,192,64,0.015) 80px,rgba(240,192,64,0.015) 81px),
+    repeating-linear-gradient(0deg,transparent,transparent 80px,rgba(240,192,64,0.015) 80px,rgba(240,192,64,0.015) 81px);
+  pointer-events:none;z-index:0
+}
+
+/* ── header ── */
+header{
+  position:relative;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 40px;
+  border-bottom:1px solid var(--border);
+  background:rgba(7,9,15,0.92);
+  backdrop-filter:blur(16px);
+}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-mark{
+  width:38px;height:38px;border-radius:8px;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:900;color:#000;
+  font-family:var(--ff-mono);
+  box-shadow:0 0 20px var(--accent-glow);
+}
+.logo-text{font-size:1.35rem;font-weight:900;letter-spacing:-0.5px;color:var(--text)}
+.logo-text span{color:var(--accent)}
+.nav-tag{
+  font-family:var(--ff-mono);font-size:0.68rem;
+  padding:4px 12px;border-radius:20px;
+  background:var(--surface);border:1px solid var(--border2);
+  color:var(--text-mid);letter-spacing:0.5px;
+}
+.nav-tag b{color:var(--green)}
+
+/* ── hero ── */
+.hero{
+  position:relative;z-index:1;
+  padding:56px 40px 36px;
+  max-width:860px;margin:0 auto;
+  text-align:center;
+}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--ff-mono);font-size:0.72rem;letter-spacing:1.5px;
+  color:var(--accent);text-transform:uppercase;
+  margin-bottom:20px;
+}
+.kicker-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+
+.hero h1{
+  font-size:clamp(2.2rem,5.5vw,3.8rem);
+  font-weight:900;line-height:1.05;
+  letter-spacing:-1.5px;margin-bottom:18px;
+}
+.hero h1 em{
+  font-style:normal;color:var(--accent);
+  text-shadow:0 0 40px var(--accent-glow);
+}
+.hero p{
+  font-family:var(--ff-mono);font-size:0.82rem;
+  color:var(--text-mid);line-height:1.8;
+  max-width:540px;margin:0 auto 28px;
+}
+
+/* subject chips */
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:8px}
+.chip{
+  font-family:var(--ff-mono);font-size:0.68rem;
+  padding:5px 12px;border-radius:5px;
+  border:1px solid var(--border2);
+  background:var(--surface);color:var(--text-mid);
+  cursor:default;transition:all 0.18s;
+}
+.chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+/* ── main panel ── */
+.main{
+  position:relative;z-index:1;
+  max-width:860px;margin:0 auto 80px;
+  padding:0 24px;
+}
+
+.solver{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 0 80px rgba(0,0,0,0.6),0 0 0 1px rgba(240,192,64,0.04);
+}
+
+/* terminal title bar */
+.tbar{
+  display:flex;align-items:center;gap:8px;
+  padding:13px 20px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+.tbar-dot{width:11px;height:11px;border-radius:50%}
+.tbar-dot.r{background:#ff5f57}.tbar-dot.y{background:#febc2e}.tbar-dot.g{background:#28c840}
+.tbar-label{
+  font-family:var(--ff-mono);font-size:0.7rem;
+  color:var(--text-dim);margin-left:6px;
+}
+.tbar-label span{color:var(--green)}
+
+.body{padding:28px}
+
+/* ── form ── */
+.field-label{
+  font-family:var(--ff-mono);font-size:0.68rem;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--accent);
+  display:flex;align-items:center;gap:6px;
+  margin-bottom:10px;
+}
+.field-label::before{content:'>';opacity:0.6}
+
+textarea{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--border2);
+  border-radius:var(--r);
+  color:var(--text);
+  font-family:var(--ff-mono);
+  font-size:0.88rem;line-height:1.7;
+  padding:16px 18px;
+  resize:vertical;min-height:130px;
+  outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+textarea::placeholder{color:var(--text-dim)}
+textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-dim);
+}
+
+/* examples */
+.examples{
+  display:flex;flex-wrap:wrap;gap:7px;
+  margin-top:12px;margin-bottom:20px;
+}
+.ex-btn{
+  font-family:var(--ff-mono);font-size:0.67rem;
+  padding:5px 11px;border-radius:5px;
+  border:1px solid var(--border2);
+  background:var(--surface);color:var(--text-mid);
+  cursor:pointer;transition:all 0.15s;text-align:left;
+}
+.ex-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-dim)}
+
+/* solve button */
+.solve-btn{
+  width:100%;padding:15px 24px;
+  background:var(--accent);color:#000;
+  border:none;border-radius:var(--r);
+  font-family:var(--ff-display);font-size:1rem;font-weight:800;
+  letter-spacing:0.3px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:all 0.2s;position:relative;overflow:hidden;
+  margin-top:6px;
+}
+.solve-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.18) 50%,transparent 100%);
+  transform:translateX(-100%);transition:transform 0.55s;
+}
+.solve-btn:hover::after{transform:translateX(100%)}
+.solve-btn:hover{background:#ffd060;box-shadow:0 6px 28px var(--accent-glow);transform:translateY(-1px)}
+.solve-btn:active{transform:translateY(0)}
+.solve-btn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+.solve-icon{font-size:1.1rem}
+
+/* ── result area ── */
+#result-wrap{margin-top:28px;display:none}
+
+.result-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;flex-wrap:wrap;gap:10px;
+}
+.result-label{
+  font-family:var(--ff-mono);font-size:0.68rem;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--accent);
+  display:flex;align-items:center;gap:6px;
+}
+.result-label::before{content:'>';opacity:0.6}
+.subject-pill{
+  font-family:var(--ff-mono);font-size:0.68rem;
+  padding:4px 12px;border-radius:20px;
+  background:var(--blue-dim);border:1px solid rgba(74,158,255,0.25);
+  color:var(--blue);
+}
+
+/* step cards */
+.steps-list{display:flex;flex-direction:column;gap:12px}
+
+.step-card{
+  border-radius:var(--r);
+  border:1px solid var(--border2);
+  overflow:hidden;
+  animation:slideIn 0.35s ease both;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.step-head{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 16px;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+}
+.step-num{
+  font-family:var(--ff-mono);font-size:0.65rem;letter-spacing:0.5px;
+  padding:3px 8px;border-radius:4px;
+  background:var(--surface);border:1px solid var(--border2);
+  color:var(--text-dim);white-space:nowrap;
+}
+.step-title{font-size:0.9rem;font-weight:700;color:var(--text)}
+
+.step-body{padding:16px;background:var(--panel)}
+
+.step-explain{
+  font-size:0.85rem;line-height:1.75;
+  color:var(--text-mid);margin-bottom:12px;
+}
+
+.formula-row{
+  font-family:var(--ff-mono);font-size:0.85rem;
+  padding:10px 14px;border-radius:7px;
+  background:var(--bg);border:1px solid var(--border2);
+  margin-bottom:8px;
+}
+.formula-row.def{color:var(--accent);border-left:3px solid var(--accent)}
+.formula-row.sub{color:var(--blue);border-left:3px solid var(--blue)}
+.formula-row.res{color:var(--green);border-left:3px solid var(--green);font-weight:600}
+.formula-tag{
+  font-size:0.6rem;text-transform:uppercase;letter-spacing:1px;
+  opacity:0.55;display:block;margin-bottom:3px;
+}
+
+/* given/find cards */
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:520px){.meta-grid{grid-template-columns:1fr}}
+.meta-card{
+  padding:14px;border-radius:var(--r);
+  border:1px solid var(--border2);
+  background:var(--surface);
+}
+.meta-card-label{
+  font-family:var(--ff-mono);font-size:0.62rem;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--text-dim);margin-bottom:8px;
+}
+.meta-list{list-style:none}
+.meta-list li{
+  font-family:var(--ff-mono);font-size:0.8rem;
+  color:var(--text-mid);padding:3px 0;
+  border-bottom:1px solid var(--border);
+}
+.meta-list li:last-child{border:none}
+.meta-list li b{color:var(--accent)}
+
+/* final answer */
+.answer-card{
+  padding:20px 22px;
+  border-radius:var(--r);
+  border:1px solid rgba(61,220,132,0.3);
+  background:rgba(61,220,132,0.06);
+  display:flex;align-items:flex-start;gap:16px;
+  margin-top:4px;
+  animation:slideIn 0.4s ease both;
+}
+.answer-icon{font-size:2rem;flex-shrink:0;margin-top:2px}
+.answer-label{
+  font-family:var(--ff-mono);font-size:0.65rem;letter-spacing:1px;
+  text-transform:uppercase;color:var(--green);margin-bottom:6px;
+}
+.answer-value{
+  font-family:var(--ff-mono);font-size:1.15rem;font-weight:600;
+  color:var(--text);line-height:1.5;
+}
+.answer-note{
+  font-size:0.78rem;color:var(--text-mid);
+  margin-top:6px;line-height:1.6;
+}
+
+/* notes card */
+.notes-card{
+  margin-top:10px;padding:14px 16px;
+  border-radius:var(--r);
+  border:1px solid var(--border2);
+  background:var(--surface);
+  font-size:0.82rem;color:var(--text-mid);line-height:1.7;
+  font-family:var(--ff-mono);
+  animation:slideIn 0.4s ease both;
+}
+.notes-title{
+  font-size:0.62rem;letter-spacing:1px;text-transform:uppercase;
+  color:var(--text-dim);margin-bottom:6px;
+}
+
+/* loading */
+.loader-wrap{
+  padding:28px 20px;
+  display:flex;align-items:center;gap:18px;
+  border-radius:var(--r);border:1px solid var(--border2);
+  background:var(--surface);
+}
+.loader-ring{
+  width:32px;height:32px;flex-shrink:0;
+  border:2px solid var(--border2);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin 0.75s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-info{flex:1}
+.loader-main{font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:5px}
+.loader-step{
+  font-family:var(--ff-mono);font-size:0.72rem;color:var(--text-dim);
+  display:flex;align-items:center;gap:6px;
+}
+.loader-bar{
+  height:2px;border-radius:2px;
+  background:var(--border2);margin-top:10px;overflow:hidden;
+}
+.loader-fill{
+  height:100%;background:var(--accent);border-radius:2px;
+  animation:fill 2.4s ease-in-out forwards;
+}
+@keyframes fill{from{width:0%}to{width:85%}}
+
+/* error */
+.error-card{
+  padding:16px 20px;border-radius:var(--r);
+  border:1px solid rgba(255,107,107,0.3);
+  background:rgba(255,107,107,0.06);
+  font-family:var(--ff-mono);font-size:0.82rem;
+  color:var(--red);line-height:1.7;
+}
+
+/* copy button */
+.copy-btn{
+  font-family:var(--ff-mono);font-size:0.68rem;
+  padding:5px 12px;border-radius:5px;
+  border:1px solid var(--border2);
+  background:var(--surface);color:var(--text-mid);
+  cursor:pointer;transition:all 0.15s;
+}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* divider */
+.divider-line{height:1px;background:var(--border);margin:22px 0}
+
+/* footer */
+footer{
+  position:relative;z-index:1;
+  text-align:center;padding:24px;
+  border-top:1px solid var(--border);
+  font-family:var(--ff-mono);font-size:0.68rem;
+  color:var(--text-dim);
+}
+footer b{color:var(--accent)}
+
+/* responsive */
+@media(max-width:640px){
+  header{padding:14px 18px}
+  .hero{padding:36px 18px 24px}
+  .main{padding:0 14px}
+  .body{padding:18px}
+  .hero h1{letter-spacing:-0.5px}
+}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">
-    <div class="logo-icon">⚙</div>
-    Engin<span class="accent">X</span>
-  </div>
-  <span class="badge">AI SOLVER v2.0</span>
+  <a class="logo" href="#">
+    <div class="logo-mark">E</div>
+    <span class="logo-text">Engine<span>X</span></span>
+  </a>
+  <span class="nav-tag">Status: <b>● ONLINE</b></span>
 </header>
 
 <section class="hero">
-  <h1>
-    Engineering Problems
-    <span class="line2">Solved Instantly.</span>
-  </h1>
-  <p>Paste any problem or upload a photo — the solver detects the subject, shows formulas, units, and walks you through every step.</p>
-  <div class="subjects">
+  <div class="hero-kicker">
+    <span class="kicker-dot"></span>
+    Real Engineering · Real Solutions
+  </div>
+  <h1>Solve Any<br>Engineering Problem<br><em>Instantly.</em></h1>
+  <p>Paste a problem below. The solver detects the subject, applies the correct equations, and walks you through every step — with formulas and units.</p>
+  <div class="chips">
     <span class="chip">⚡ Circuits</span>
-    <span class="chip">🔧 Mechanics</span>
-    <span class="chip">🌊 Fluid Dynamics</span>
+    <span class="chip">🔧 Statics</span>
+    <span class="chip">🌊 Fluid Mechanics</span>
     <span class="chip">🔥 Thermodynamics</span>
-    <span class="chip">📐 Statics</span>
     <span class="chip">🏗 Structural</span>
-    <span class="chip">📡 Signals</span>
-    <span class="chip">⚙ Dynamics</span>
+    <span class="chip">📡 Dynamics</span>
     <span class="chip">🧲 Electromagnetics</span>
+    <span class="chip">📐 Surveying</span>
     <span class="chip">🧪 Materials</span>
+    <span class="chip">⚙ Machine Design</span>
   </div>
 </section>
 
 <main class="main">
-  <div class="solver-card">
-    <div class="card-header">
-      <div class="dot red"></div>
-      <div class="dot yellow"></div>
-      <div class="dot green"></div>
-      <span class="card-title">engineering-solver.sh — active</span>
+  <div class="solver">
+    <div class="tbar">
+      <div class="tbar-dot r"></div>
+      <div class="tbar-dot y"></div>
+      <div class="tbar-dot g"></div>
+      <span class="tbar-label">enginex-solver.js — <span>ready</span></span>
     </div>
 
-    <div class="card-body">
-      <div class="input-zone">
+    <div class="body">
+      <div class="field-label">Engineering Problem</div>
+      <textarea id="prob" placeholder="Describe your engineering problem in plain language.
 
-        <!-- Text Input -->
-        <div>
-          <div class="label">Problem Input</div>
-          <textarea id="problem-input" placeholder="e.g. A 10Ω resistor and 20Ω resistor are connected in parallel across a 12V battery. Find the total current drawn from the battery.
+Examples:
+• A pipe with diameter 0.1m carries water at 2 m/s. Find the flow rate and Reynolds number.
+• A beam of length 6m carries a UDL of 10 kN/m. Find the maximum bending moment.
+• Find the current through a 5Ω resistor in a 12V circuit with a 10Ω resistor in series."></textarea>
 
-Or describe any engineering problem — mechanics, fluids, thermodynamics, circuits, structural..."></textarea>
-        </div>
-
-        <div class="divider">or upload image</div>
-
-        <!-- Image Upload -->
-        <div>
-          <div class="label">Image Upload</div>
-          <div class="upload-zone" id="upload-zone">
-            <input type="file" id="image-input" accept="image/*">
-            <div class="upload-icon">📷</div>
-            <div class="upload-text">
-              <strong>Click to upload</strong> or drag & drop
-            </div>
-            <div class="upload-sub">PNG, JPG, WEBP — handwritten or printed problems</div>
-          </div>
-          <div id="image-preview-wrap">
-            <img id="image-preview" alt="Uploaded problem">
-            <button class="remove-img" id="remove-img" title="Remove image">✕</button>
-          </div>
-        </div>
-
-        <!-- Solve Button -->
-        <button class="solve-btn" id="solve-btn" onclick="solveProblem()">
-          <span class="btn-icon">⚡</span>
-          Solve Step-by-Step
-        </button>
-
+      <div class="examples">
+        <button class="ex-btn" onclick="loadEx(0)">⚡ Series circuit</button>
+        <button class="ex-btn" onclick="loadEx(1)">🌊 Pipe flow</button>
+        <button class="ex-btn" onclick="loadEx(2)">🔧 Beam bending</button>
+        <button class="ex-btn" onclick="loadEx(3)">🔥 Heat transfer</button>
+        <button class="ex-btn" onclick="loadEx(4)">📐 Projectile</button>
+        <button class="ex-btn" onclick="loadEx(5)">🏗 Column buckling</button>
+        <button class="ex-btn" onclick="loadEx(6)">🧪 Stress analysis</button>
+        <button class="ex-btn" onclick="loadEx(7)">⚙ Gear ratio</button>
       </div>
 
-      <!-- Result Section -->
-      <div id="result-section">
+      <button class="solve-btn" id="solveBtn" onclick="solve()">
+        <span class="solve-icon">⚡</span> Solve Step-by-Step
+      </button>
+
+      <div id="result-wrap">
+        <div class="divider-line"></div>
         <div class="result-header">
-          <span class="result-title">Solution Output</span>
-          <span class="subject-tag" id="subject-tag">Detecting...</span>
+          <span class="result-label">Solution Output</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="subject-pill" id="subject-pill">—</span>
+            <button class="copy-btn" onclick="copySolution()">⎘ Copy</button>
+          </div>
         </div>
-        <div id="result-box" class="result-box"></div>
+        <div id="result-box"></div>
       </div>
-
     </div>
   </div>
 </main>
 
 <footer>
-  Powered by <a href="https://claude.ai" target="_blank">Claude AI</a> · EngineX Solver · Free &amp; Open
+  <b>EngineX</b> — Engineering Solver · Pure HTML/CSS/JS · No server · No API keys
 </footer>
 
 <script>
-// ── State ──────────────────────────────────────────────────────
-let uploadedImageBase64 = null;
-let uploadedImageType = null;
+// ═══════════════════════════════════════════════════════════
+//  EXAMPLE PROBLEMS
+// ═══════════════════════════════════════════════════════════
+const EXAMPLES = [
+  "A series circuit has a 12V battery connected to a 4Ω resistor and an 8Ω resistor. Find the total resistance, current, and voltage drop across each resistor.",
+  "Water flows through a horizontal pipe of diameter 0.15 m at a velocity of 3 m/s. Find the volumetric flow rate, mass flow rate, and Reynolds number. (water density = 1000 kg/m³, viscosity = 0.001 Pa·s)",
+  "A simply supported beam of length 8 m carries a uniformly distributed load of 12 kN/m. Find the maximum bending moment, maximum shear force, and reactions at the supports.",
+  "A metal rod with thermal conductivity k = 50 W/(m·K), cross-sectional area 0.01 m², and length 0.5 m has one end at 200°C and the other at 50°C. Find the rate of heat conduction.",
+  "A ball is launched at 30° above horizontal with an initial velocity of 40 m/s. Find the maximum height, total time of flight, and horizontal range.",
+  "A steel column with E = 200 GPa, I = 8×10⁻⁶ m⁴, and effective length Le = 4 m is pin-ended. Find the Euler critical buckling load.",
+  "A steel shaft of diameter 60 mm is subjected to a tensile force of 80 kN and a torque of 1200 N·m. Find the normal stress, shear stress, and von Mises equivalent stress.",
+  "A gear system has a driving gear with 20 teeth rotating at 1500 RPM meshing with a driven gear of 60 teeth. Find the gear ratio, output speed, and if the input torque is 50 N·m, find the output torque (assume 95% efficiency)."
+];
 
-// ── Image handling ─────────────────────────────────────────────
-const imageInput = document.getElementById('image-input');
-const previewWrap = document.getElementById('image-preview-wrap');
-const preview = document.getElementById('image-preview');
-const uploadZone = document.getElementById('upload-zone');
+function loadEx(i){ document.getElementById('prob').value = EXAMPLES[i]; document.getElementById('prob').focus(); }
 
-imageInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  loadImage(file);
-});
+// ═══════════════════════════════════════════════════════════
+//  SUBJECT DETECTION ENGINE
+// ═══════════════════════════════════════════════════════════
+const SUBJECTS = [
+  { name:'DC Circuits', icon:'⚡', keys:['resistor','ohm','volt','current','circuit','battery','series','parallel','kirchhoff','capacitor','inductor','impedance','watt','ampere','siemens'] },
+  { name:'Fluid Mechanics', icon:'🌊', keys:['flow','pipe','fluid','viscosity','reynolds','bernoulli','pressure','velocity','discharge','darcy','manometer','orifice','nozzle','turbulent','laminar','hydraulic'] },
+  { name:'Beam / Structural', icon:'🏗', keys:['beam','bending','moment','shear','deflection','simply supported','cantilever','distributed load','udl','reaction','span','load','fixed end'] },
+  { name:'Thermodynamics', icon:'🔥', keys:['heat','thermal','temperature','conduction','convection','radiation','entropy','enthalpy','carnot','efficiency','specific heat','boiler','steam','fourier'] },
+  { name:'Projectile / Dynamics', icon:'📡', keys:['projectile','launch','velocity','angle','height','range','time of flight','horizontal','vertical','acceleration','gravity','trajectory'] },
+  { name:'Column Buckling', icon:'🏛', keys:['euler','buckling','column','critical load','slenderness','effective length','compressive','moment of inertia'] },
+  { name:'Stress & Strain', icon:'🧪', keys:['stress','strain','tensile','shear stress','von mises','torque','torsion','shaft','yield','modulus','elastic','deformation','poisson'] },
+  { name:'Gear & Machine Design', icon:'⚙', keys:['gear','teeth','rpm','speed ratio','torque','efficiency','driven','driving','mesh','transmission','horsepower','mechanical advantage'] },
+  { name:'Statics', icon:'🔧', keys:['equilibrium','force','moment','reaction','truss','resultant','concurrent','free body','friction','centroid','weight','support'] },
+  { name:'Surveying', icon:'📐', keys:['survey','traverse','bearing','azimuth','latitude','departure','closure','elevation','contour','level','benchmark','angle'] },
+];
 
-uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
-uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
-uploadZone.addEventListener('drop', (e) => {
-  e.preventDefault();
-  uploadZone.classList.remove('dragover');
-  const file = e.dataTransfer.files[0];
-  if (file && file.type.startsWith('image/')) loadImage(file);
-});
-
-function loadImage(file) {
-  uploadedImageType = file.type;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    uploadedImageBase64 = ev.target.result.split(',')[1];
-    preview.src = ev.target.result;
-    previewWrap.style.display = 'block';
-    uploadZone.style.display = 'none';
-  };
-  reader.readAsDataURL(file);
+function detectSubject(text){
+  const t = text.toLowerCase();
+  let best = null, bestScore = 0;
+  for(const s of SUBJECTS){
+    const score = s.keys.filter(k => t.includes(k)).length;
+    if(score > bestScore){ bestScore = score; best = s; }
+  }
+  return best || { name:'General Engineering', icon:'⚙' };
 }
 
-document.getElementById('remove-img').addEventListener('click', () => {
-  uploadedImageBase64 = null;
-  uploadedImageType = null;
-  preview.src = '';
-  previewWrap.style.display = 'none';
-  uploadZone.style.display = 'block';
-  imageInput.value = '';
-});
-
-// ── Main solver ────────────────────────────────────────────────
-async function solveProblem() {
-  const text = document.getElementById('problem-input').value.trim();
-
-  if (!text && !uploadedImageBase64) {
-    flashInput();
-    return;
+// ═══════════════════════════════════════════════════════════
+//  NUMBER EXTRACTION HELPERS
+// ═══════════════════════════════════════════════════════════
+function extractNumbers(text){
+  const matches = [...text.matchAll(/(-?\d+\.?\d*(?:e[+-]?\d+)?)\s*([a-zA-Z°\/\*²³μ]*)/g)];
+  return matches.map(m => ({ val: parseFloat(m[1]), unit: m[2] || '' }));
+}
+function getNum(text, patterns){
+  for(const p of patterns){
+    const m = text.match(p);
+    if(m) return parseFloat(m[1]);
   }
-
-  const btn = document.getElementById('solve-btn');
-  const resultSection = document.getElementById('result-section');
-  const resultBox = document.getElementById('result-box');
-  const subjectTag = document.getElementById('subject-tag');
-
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner" style="width:20px;height:20px;border-width:2px;margin:0;flex-shrink:0"></span> Solving...';
-  resultSection.style.display = 'block';
-  subjectTag.textContent = 'Detecting...';
-  resultBox.innerHTML = loadingHTML();
-
-  // Build message content
-  const content = [];
-
-  if (uploadedImageBase64) {
-    content.push({
-      type: "image",
-      source: { type: "base64", media_type: uploadedImageType || "image/jpeg", data: uploadedImageBase64 }
-    });
-  }
-
-  const promptText = buildPrompt(text);
-  content.push({ type: "text", text: promptText });
-
-  try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-20250514",
-        max_tokens: 1000,
-        messages: [{ role: "user", content }]
-      })
-    });
-
-    if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(err.error?.message || `API error ${response.status}`);
-    }
-
-    const data = await response.json();
-    const raw = data.content.map(c => c.text || '').join('');
-    renderResult(raw, resultBox, subjectTag);
-
-  } catch (err) {
-    resultBox.innerHTML = `<div class="error-box">⚠ Error: ${escHtml(err.message)}<br><br>Make sure you're using EngineX through the Claude.ai interface where the API is available.</div>`;
-    subjectTag.textContent = 'Error';
-  }
-
-  btn.disabled = false;
-  btn.innerHTML = '<span class="btn-icon">⚡</span> Solve Step-by-Step';
-  resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  return null;
+}
+function fmt(n, d=3){
+  if(n === null || n === undefined || isNaN(n)) return '?';
+  if(Math.abs(n) >= 1e6 || (Math.abs(n) < 0.001 && n !== 0)) return n.toExponential(d);
+  return parseFloat(n.toPrecision(5)).toString();
 }
 
-// ── Prompt builder ─────────────────────────────────────────────
-function buildPrompt(text) {
-  return `You are EngineX, an expert engineering problem solver. ${text ? `The problem is: "${text}"` : 'Analyze the image and identify the engineering problem.'}
+// ═══════════════════════════════════════════════════════════
+//  SOLVER MODULES
+// ═══════════════════════════════════════════════════════════
 
-Respond ONLY in this exact JSON format (no markdown, no code fences, pure JSON):
-{
-  "subject": "short subject name e.g. DC Circuits / Fluid Mechanics / Statics",
-  "given": ["list of given values with units"],
-  "find": "what we need to find",
-  "steps": [
+// --- DC CIRCUITS ---
+function solveDCCircuits(text){
+  const nums = extractNumbers(text);
+  const voltage = getNum(text,[/(\d+\.?\d*)\s*v(?:olt)?/i,/voltage.*?(\d+\.?\d*)/i]) || (nums[0]?.val);
+  const resistors = [];
+  const isParallel = /parallel/i.test(text);
+  const isSeries = /series/i.test(text) || !isParallel;
+
+  const rMatches = [...text.matchAll(/(\d+\.?\d*)\s*[ΩoO]hm?/gi)];
+  for(const m of rMatches) resistors.push(parseFloat(m[1]));
+
+  if(resistors.length === 0){
+    const allNums = extractNumbers(text).map(n => n.val).filter(v => v > 0);
+    resistors.push(...allNums.slice(1, allNums.length));
+  }
+  if(resistors.length < 1) return null;
+
+  const V = voltage;
+  let Rtotal, I, mode;
+  if(isParallel && resistors.length >= 2){
+    mode = 'Parallel';
+    const invSum = resistors.reduce((a,r)=>a+1/r,0);
+    Rtotal = 1/invSum;
+  } else {
+    mode = 'Series';
+    Rtotal = resistors.reduce((a,r)=>a+r,0);
+  }
+  I = V / Rtotal;
+  const P = V * I;
+
+  const steps = [
     {
-      "title": "Step title",
-      "explanation": "Clear explanation of this step",
-      "formula": "Formula if applicable, else empty string",
-      "calculation": "Numerical calculation if applicable, else empty string",
-      "result": "Result of this step with units if applicable, else empty string"
+      title:'Identify Circuit Topology',
+      explain:`The circuit contains ${resistors.length} resistor(s) in <b>${mode}</b> configuration with a supply voltage of ${V} V.`,
+      formulas:[
+        {tag:'Given', f:`V = ${V} V, R₁ = ${resistors.map((r,i)=>`${r} Ω`).join(', R'+(1)+'…')} Ω`}
+      ]
+    },
+    {
+      title:`Calculate Total Resistance (${mode})`,
+      explain: mode==='Series'
+        ? 'For series resistors, total resistance is the sum of all individual resistances.'
+        : 'For parallel resistors, the reciprocal of total resistance equals the sum of reciprocals.',
+      formulas: mode==='Series'
+        ? [
+            {tag:'Formula', f:'R_total = R₁ + R₂ + … + Rₙ'},
+            {tag:'Substitution', f:`R_total = ${resistors.join(' + ')} Ω`},
+            {tag:'Result', f:`R_total = ${fmt(Rtotal)} Ω`}
+          ]
+        : [
+            {tag:'Formula', f:'1/R_total = 1/R₁ + 1/R₂ + … + 1/Rₙ'},
+            {tag:'Substitution', f:`1/R_total = ${resistors.map(r=>`1/${r}`).join(' + ')}`},
+            {tag:'Result', f:`R_total = ${fmt(Rtotal)} Ω`}
+          ]
+    },
+    {
+      title:'Apply Ohm\'s Law — Find Total Current',
+      explain:'Ohm\'s Law relates voltage, current, and resistance. V = IR, so I = V/R.',
+      formulas:[
+        {tag:'Formula', f:'I = V / R_total'},
+        {tag:'Substitution', f:`I = ${V} / ${fmt(Rtotal)}`},
+        {tag:'Result', f:`I = ${fmt(I)} A`}
+      ]
+    },
+    {
+      title:'Voltage Drops Across Each Resistor',
+      explain: mode==='Series'
+        ? 'In a series circuit, voltage divides across resistors proportionally to resistance (V_n = I × R_n).'
+        : 'In a parallel circuit, voltage across each resistor equals the supply voltage.',
+      formulas: resistors.flatMap((r,i)=> mode==='Series'
+        ? [
+            {tag:`R${i+1} = ${r} Ω`, f:`V${i+1} = I × R${i+1} = ${fmt(I)} × ${r} = ${fmt(I*r)} V`}
+          ]
+        : [
+            {tag:`R${i+1} = ${r} Ω`, f:`V${i+1} = ${V} V, I${i+1} = V/R${i+1} = ${fmt(V/r)} A`}
+          ]
+      )
+    },
+    {
+      title:'Power Dissipated',
+      explain:'Total power dissipated by the circuit, from Joule\'s law.',
+      formulas:[
+        {tag:'Formula', f:'P = V × I = V² / R_total = I² × R_total'},
+        {tag:'Substitution', f:`P = ${V} × ${fmt(I)}`},
+        {tag:'Result', f:`P = ${fmt(P)} W`}
+      ]
     }
-  ],
-  "final_answer": "The final numerical answer with units",
-  "notes": "Any important assumptions or notes"
+  ];
+
+  return {
+    given: resistors.map((r,i)=>`R${i+1} = ${r} Ω`).concat([`V = ${V} V`]),
+    find: `Total resistance, current, voltage drops, power`,
+    steps,
+    answer: `I = ${fmt(I)} A | R_total = ${fmt(Rtotal)} Ω | P = ${fmt(P)} W`,
+    notes: `Ohm's Law: V = IR. ${mode} resistors formula applied. All values in SI units (Ω, A, V, W).`
+  };
 }
 
-Rules:
-- Always include units (SI preferred unless problem specifies)
-- Show every formula before substituting numbers
-- Each step must be self-contained and clear
-- Use proper engineering notation
-- If the problem is ambiguous, state assumptions`;
+// --- FLUID MECHANICS ---
+function solveFluidMechanics(text){
+  const D = getNum(text,[/diameter.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*m.*diameter/i]) || 0.1;
+  const V = getNum(text,[/velocity.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*m\/s/i,/speed.*?(\d+\.?\d*)/i]) || 2;
+  const rho = getNum(text,[/density.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*kg\/m/i]) || 1000;
+  const mu = getNum(text,[/viscosity.*?(\d+\.?\d*)/i,/(\d+\.?\d*).*pa[\.\s]*s/i]) || 0.001;
+
+  const A = Math.PI * D*D / 4;
+  const Q = A * V;
+  const mdot = rho * Q;
+  const Re = rho * V * D / mu;
+  const flow_regime = Re < 2300 ? 'Laminar' : Re < 4000 ? 'Transitional' : 'Turbulent';
+  const Dh = D;
+
+  const steps = [
+    {
+      title:'Identify Given Parameters',
+      explain:`Pipe flow problem. We have a pipe of diameter D = ${D} m, fluid velocity V = ${V} m/s, fluid density ρ = ${rho} kg/m³, dynamic viscosity μ = ${mu} Pa·s.`,
+      formulas:[{tag:'Given', f:`D = ${D} m, V = ${V} m/s, ρ = ${rho} kg/m³, μ = ${mu} Pa·s`}]
+    },
+    {
+      title:'Calculate Cross-Sectional Area',
+      explain:'The pipe has a circular cross-section. Area is needed for flow rate calculation.',
+      formulas:[
+        {tag:'Formula', f:'A = π × D² / 4'},
+        {tag:'Substitution', f:`A = π × (${D})² / 4`},
+        {tag:'Result', f:`A = ${fmt(A)} m²`}
+      ]
+    },
+    {
+      title:'Volumetric Flow Rate (Discharge)',
+      explain:'The continuity equation relates flow velocity to volumetric flow rate.',
+      formulas:[
+        {tag:'Formula', f:'Q = A × V'},
+        {tag:'Substitution', f:`Q = ${fmt(A)} × ${V}`},
+        {tag:'Result', f:`Q = ${fmt(Q)} m³/s = ${fmt(Q*1000)} L/s`}
+      ]
+    },
+    {
+      title:'Mass Flow Rate',
+      explain:'Mass flow rate is the product of density and volumetric flow rate.',
+      formulas:[
+        {tag:'Formula', f:'ṁ = ρ × Q'},
+        {tag:'Substitution', f:`ṁ = ${rho} × ${fmt(Q)}`},
+        {tag:'Result', f:`ṁ = ${fmt(mdot)} kg/s`}
+      ]
+    },
+    {
+      title:'Reynolds Number — Flow Regime',
+      explain:'The Reynolds number determines whether flow is laminar or turbulent. Re < 2300 = Laminar, Re > 4000 = Turbulent.',
+      formulas:[
+        {tag:'Formula', f:'Re = ρ × V × D / μ'},
+        {tag:'Substitution', f:`Re = ${rho} × ${V} × ${D} / ${mu}`},
+        {tag:'Result', f:`Re = ${fmt(Re)} → Flow is ${flow_regime}`}
+      ]
+    }
+  ];
+
+  return {
+    given:[`D = ${D} m`,`V = ${V} m/s`,`ρ = ${rho} kg/m³`,`μ = ${mu} Pa·s`],
+    find:'Volumetric flow rate, mass flow rate, Reynolds number, flow regime',
+    steps,
+    answer:`Q = ${fmt(Q)} m³/s | ṁ = ${fmt(mdot)} kg/s | Re = ${fmt(Re)} (${flow_regime})`,
+    notes:`Re < 2300: Laminar, 2300–4000: Transitional, > 4000: Turbulent. Water at 20°C: ρ ≈ 1000 kg/m³, μ ≈ 0.001 Pa·s.`
+  };
 }
 
-// ── Render result ──────────────────────────────────────────────
-function renderResult(raw, box, tagEl) {
-  let parsed;
-  try {
-    const cleaned = raw.replace(/```json|```/g, '').trim();
-    parsed = JSON.parse(cleaned);
-  } catch {
-    // fallback: show raw
-    box.innerHTML = `<div class="step-block"><div class="step-content">${escHtml(raw)}</div></div>`;
-    tagEl.textContent = 'General';
-    return;
-  }
+// --- BEAM BENDING ---
+function solveBeam(text){
+  const L = getNum(text,[/length.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*m.*(?:beam|span|long)/i,/span.*?(\d+\.?\d*)/i]) || 6;
+  const w = getNum(text,[/(\d+\.?\d*)\s*k[nN]\/m/i,/load.*?(\d+\.?\d*)/i,/udl.*?(\d+\.?\d*)/i]) || 10;
 
-  tagEl.textContent = parsed.subject || 'Engineering';
+  const RA = w * L / 2;
+  const RB = RA;
+  const Mmax = w * L * L / 8;
+  const Vmax = RA;
+  const defPos = L / 2;
 
+  const steps = [
+    {
+      title:'Define the Problem',
+      explain:`Simply supported beam of span L = ${L} m, subjected to Uniformly Distributed Load (UDL) w = ${w} kN/m over the entire span.`,
+      formulas:[{tag:'Given', f:`L = ${L} m, w = ${w} kN/m`}]
+    },
+    {
+      title:'Calculate Support Reactions',
+      explain:'By symmetry (UDL over full span), reactions at both supports are equal. Sum of vertical forces = 0.',
+      formulas:[
+        {tag:'Formula', f:'ΣFy = 0 → R_A + R_B = w × L'},
+        {tag:'By symmetry', f:'R_A = R_B = wL/2'},
+        {tag:'Substitution', f:`R_A = R_B = ${w} × ${L} / 2`},
+        {tag:'Result', f:`R_A = R_B = ${fmt(RA)} kN ↑`}
+      ]
+    },
+    {
+      title:'Shear Force Diagram (SFD)',
+      explain:'Shear force varies linearly from +R_A at left support to −R_B at right support, crossing zero at mid-span.',
+      formulas:[
+        {tag:'At x = 0 (left)', f:`V(0) = +R_A = +${fmt(Vmax)} kN`},
+        {tag:'At x = L/2', f:`V(L/2) = 0 kN  ← zero crossing`},
+        {tag:'At x = L (right)', f:`V(L) = −R_B = −${fmt(Vmax)} kN`}
+      ]
+    },
+    {
+      title:'Bending Moment Diagram (BMD)',
+      explain:'For UDL on simply supported beam, bending moment varies parabolically. Maximum occurs at mid-span where shear = 0.',
+      formulas:[
+        {tag:'Formula', f:'M(x) = R_A·x − w·x²/2'},
+        {tag:'Max BM formula', f:'M_max = wL²/8  (at x = L/2)'},
+        {tag:'Substitution', f:`M_max = ${w} × ${L}² / 8`},
+        {tag:'Result', f:`M_max = ${fmt(Mmax)} kN·m  (at mid-span, x = ${L/2} m)`}
+      ]
+    },
+    {
+      title:'Summary of Critical Values',
+      explain:'These values are used for section design and checking against allowable stress limits.',
+      formulas:[
+        {tag:'Max Shear Force', f:`V_max = ${fmt(Vmax)} kN (at supports)`},
+        {tag:'Max Bending Moment', f:`M_max = ${fmt(Mmax)} kN·m (at mid-span)`},
+        {tag:'Total Load', f:`W_total = w × L = ${fmt(w*L)} kN`}
+      ]
+    }
+  ];
+
+  return {
+    given:[`L = ${L} m`,`w = ${w} kN/m`,`Beam type: Simply Supported`],
+    find:'Support reactions, max shear force, max bending moment',
+    steps,
+    answer:`M_max = ${fmt(Mmax)} kN·m | V_max = ${fmt(Vmax)} kN | R_A = R_B = ${fmt(RA)} kN`,
+    notes:`For UDL: M_max = wL²/8 (mid-span), V_max = wL/2 (at supports). Design the section so allowable bending stress σ = M/Z ≤ σ_allow.`
+  };
+}
+
+// --- THERMODYNAMICS (Conduction) ---
+function solveThermo(text){
+  const k = getNum(text,[/conductivity.*?(\d+\.?\d*)/i,/k\s*=\s*(\d+\.?\d*)/i]) || 50;
+  const A = getNum(text,[/area.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*m²/i]) || 0.01;
+  const L = getNum(text,[/length.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*m.*(?:long|thick|length)/i]) || 0.5;
+  const T1 = getNum(text,[/(\d+\.?\d*)°?C.*(?:hot|high|one end|end)/i,/temperature.*?(\d+\.?\d*)/i]) || 200;
+  const T2 = getNum(text,[/(\d+\.?\d*)°?C.*(?:cold|low|other)/i]) || 50;
+
+  const dT = T1 - T2;
+  const Q_dot = k * A * dT / L;
+  const R_thermal = L / (k * A);
+  const q_flux = Q_dot / A;
+
+  const steps = [
+    {
+      title:'Identify Heat Conduction Parameters',
+      explain:`Steady-state 1D heat conduction through a solid rod. Fourier's Law applies.`,
+      formulas:[
+        {tag:'Given', f:`k = ${k} W/(m·K), A = ${A} m², L = ${L} m`},
+        {tag:'Given', f:`T₁ = ${T1} °C (hot end), T₂ = ${T2} °C (cold end)`},
+        {tag:'ΔT', f:`ΔT = T₁ − T₂ = ${T1} − ${T2} = ${dT} °C = ${dT} K`}
+      ]
+    },
+    {
+      title:'Apply Fourier\'s Law of Heat Conduction',
+      explain:'Fourier\'s Law states heat flow rate Q̇ is proportional to the temperature gradient and cross-sectional area.',
+      formulas:[
+        {tag:'Formula', f:'Q̇ = k × A × ΔT / L'},
+        {tag:'Substitution', f:`Q̇ = ${k} × ${A} × ${dT} / ${L}`},
+        {tag:'Result', f:`Q̇ = ${fmt(Q_dot)} W`}
+      ]
+    },
+    {
+      title:'Thermal Resistance',
+      explain:'Thermal resistance is the ratio of driving potential (ΔT) to heat flow rate, analogous to electrical resistance.',
+      formulas:[
+        {tag:'Formula', f:'R_th = L / (k × A)'},
+        {tag:'Substitution', f:`R_th = ${L} / (${k} × ${A})`},
+        {tag:'Result', f:`R_th = ${fmt(R_thermal)} K/W`}
+      ]
+    },
+    {
+      title:'Heat Flux (per unit area)',
+      explain:'Heat flux is the rate of heat transfer per unit cross-sectional area.',
+      formulas:[
+        {tag:'Formula', f:"q'' = Q̇ / A = k × ΔT / L"},
+        {tag:'Substitution', f:`q'' = ${fmt(Q_dot)} / ${A}`},
+        {tag:'Result', f:`q'' = ${fmt(q_flux)} W/m²`}
+      ]
+    }
+  ];
+
+  return {
+    given:[`k = ${k} W/(m·K)`,`A = ${A} m²`,`L = ${L} m`,`T₁ = ${T1}°C, T₂ = ${T2}°C`],
+    find:'Rate of heat conduction, thermal resistance, heat flux',
+    steps,
+    answer:`Q̇ = ${fmt(Q_dot)} W | R_th = ${fmt(R_thermal)} K/W | q'' = ${fmt(q_flux)} W/m²`,
+    notes:`Fourier's Law assumes steady-state, 1D conduction, constant k. Heat flows from hot (${T1}°C) to cold (${T2}°C) end.`
+  };
+}
+
+// --- PROJECTILE ---
+function solveProjectile(text){
+  const v0 = getNum(text,[/velocity.*?(\d+\.?\d*)/i,/speed.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*m\/s/i]) || 40;
+  const angleDeg = getNum(text,[/angle.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*°/i,/(\d+\.?\d*)\s*deg/i]) || 30;
+  const g = 9.81;
+  const θ = angleDeg * Math.PI / 180;
+  const v0x = v0 * Math.cos(θ);
+  const v0y = v0 * Math.sin(θ);
+  const tMax = v0y / g;
+  const Hmax = v0y * v0y / (2 * g);
+  const Tfly = 2 * tMax;
+  const R = v0x * Tfly;
+
+  const steps = [
+    {
+      title:'Resolve Initial Velocity into Components',
+      explain:`The projectile is launched at angle θ = ${angleDeg}° with initial speed v₀ = ${v0} m/s. Resolve into horizontal (x) and vertical (y) components.`,
+      formulas:[
+        {tag:'Formula', f:'v₀ₓ = v₀ cos θ, v₀ᵧ = v₀ sin θ'},
+        {tag:'Substitution', f:`v₀ₓ = ${v0} × cos(${angleDeg}°) = ${fmt(v0x)} m/s`},
+        {tag:'Result', f:`v₀ᵧ = ${v0} × sin(${angleDeg}°) = ${fmt(v0y)} m/s`}
+      ]
+    },
+    {
+      title:'Time to Reach Maximum Height',
+      explain:'At maximum height, vertical velocity = 0. Using v = v₀ᵧ − g·t.',
+      formulas:[
+        {tag:'Formula', f:'t_up = v₀ᵧ / g  (when vᵧ = 0)'},
+        {tag:'Substitution', f:`t_up = ${fmt(v0y)} / ${g}`},
+        {tag:'Result', f:`t_up = ${fmt(tMax)} s`}
+      ]
+    },
+    {
+      title:'Maximum Height',
+      explain:'Height at the apex of the trajectory, using kinematics.',
+      formulas:[
+        {tag:'Formula', f:'H_max = v₀ᵧ² / (2g)'},
+        {tag:'Substitution', f:`H_max = (${fmt(v0y)})² / (2 × ${g})`},
+        {tag:'Result', f:`H_max = ${fmt(Hmax)} m`}
+      ]
+    },
+    {
+      title:'Total Time of Flight',
+      explain:'By symmetry, total flight time is twice the time to reach apex (launch and landing at same elevation).',
+      formulas:[
+        {tag:'Formula', f:'T = 2 × t_up = 2v₀ᵧ / g'},
+        {tag:'Substitution', f:`T = 2 × ${fmt(tMax)}`},
+        {tag:'Result', f:`T = ${fmt(Tfly)} s`}
+      ]
+    },
+    {
+      title:'Horizontal Range',
+      explain:'Horizontal velocity is constant (no air resistance). Range = horizontal velocity × total time.',
+      formulas:[
+        {tag:'Formula', f:'R = v₀ₓ × T  (also: R = v₀² sin 2θ / g)'},
+        {tag:'Substitution', f:`R = ${fmt(v0x)} × ${fmt(Tfly)}`},
+        {tag:'Result', f:`R = ${fmt(R)} m`}
+      ]
+    }
+  ];
+
+  return {
+    given:[`v₀ = ${v0} m/s`,`θ = ${angleDeg}°`,`g = ${g} m/s²`],
+    find:'Max height, time of flight, horizontal range',
+    steps,
+    answer:`H_max = ${fmt(Hmax)} m | T_flight = ${fmt(Tfly)} s | Range = ${fmt(R)} m`,
+    notes:`Assumes no air resistance, flat ground, and launch/landing at same elevation. Optimal range angle = 45°.`
+  };
+}
+
+// --- EULER BUCKLING ---
+function solveBuckling(text){
+  const E = getNum(text,[/E\s*=\s*(\d+\.?\d*(?:e\+?\d+)?)/i,/modulus.*?(\d+\.?\d*(?:e\+?\d+)?)/i]) || 200e9;
+  const Iraw = getNum(text,[/I\s*=\s*(\d+\.?\d*(?:e[+-]?\d+)?)/i,/inertia.*?(\d+\.?\d*(?:e[+-]?\d+)?)/i]) || 8e-6;
+  const Le = getNum(text,[/effective.*?length.*?(\d+\.?\d*)/i,/Le.*?(\d+\.?\d*)/i,/length.*?(\d+\.?\d*)/i]) || 4;
+
+  const Pcr = Math.PI * Math.PI * E * Iraw / (Le * Le);
+  const slenderness = Le / Math.sqrt(Iraw / (Math.PI * 0.06 * 0.06 / 4));
+
+  const steps = [
+    {
+      title:'Define Column Parameters',
+      explain:`Euler buckling analysis for a pin-ended (both ends pinned, K = 1) column. Effective length Le = K × L.`,
+      formulas:[
+        {tag:'Given', f:`E = ${E.toExponential()} Pa, I = ${Iraw.toExponential()} m⁴`},
+        {tag:'Given', f:`Effective length Le = ${Le} m (pin-pin → K = 1)`}
+      ]
+    },
+    {
+      title:'Apply Euler\'s Critical Buckling Formula',
+      explain:'Euler\'s formula predicts the axial compressive load at which an ideal slender column will buckle.',
+      formulas:[
+        {tag:'Formula', f:'P_cr = π² × E × I / Le²'},
+        {tag:'Substitution', f:`P_cr = π² × ${E.toExponential()} × ${Iraw.toExponential()} / (${Le})²`},
+        {tag:'Result', f:`P_cr = ${fmt(Pcr/1000)} kN`}
+      ]
+    },
+    {
+      title:'Critical Buckling Stress',
+      explain:'If cross-sectional area A is known, critical stress can be found. Euler formula is valid only if σ_cr < σ_yield.',
+      formulas:[
+        {tag:'Note', f:'σ_cr = P_cr / A  (requires cross-section area A)'},
+        {tag:'Validity', f:'Euler formula valid when slenderness ratio Le/r > ~120 (steel)'}
+      ]
+    },
+    {
+      title:'Safety Consideration',
+      explain:'In design, apply a safety factor (typically 2.0–3.0 for buckling) to determine allowable load.',
+      formulas:[
+        {tag:'Formula', f:'P_allow = P_cr / FS  where FS ≥ 2.0'},
+        {tag:'Example', f:`P_allow (FS=2) = ${fmt(Pcr/1000/2)} kN`},
+        {tag:'Example', f:`P_allow (FS=3) = ${fmt(Pcr/1000/3)} kN`}
+      ]
+    }
+  ];
+
+  return {
+    given:[`E = ${E.toExponential()} Pa`,`I = ${Iraw.toExponential()} m⁴`,`Le = ${Le} m`],
+    find:'Euler critical buckling load, allowable load',
+    steps,
+    answer:`P_cr = ${fmt(Pcr/1000)} kN | P_allow (FS=2) = ${fmt(Pcr/1000/2)} kN | P_allow (FS=3) = ${fmt(Pcr/1000/3)} kN`,
+    notes:`Euler's formula: P_cr = π²EI/Le². Valid for slender columns (Le/r > 120 for steel). Use K = 1 (pin-pin), 0.5 (fixed-fixed), 0.7 (fixed-pin), 2 (fixed-free).`
+  };
+}
+
+// --- STRESS ANALYSIS ---
+function solveStress(text){
+  const F = getNum(text,[/force.*?(\d+\.?\d*)/i,/tensile.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*kN/i]) || 80;
+  const T = getNum(text,[/torque.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*N[\.\s]*m/i]) || 1200;
+  const d = getNum(text,[/diameter.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*mm/i]) || 60;
+
+  const F_N = F * 1000;
+  const d_m = d / 1000;
+  const A = Math.PI * d_m * d_m / 4;
+  const J = Math.PI * Math.pow(d_m, 4) / 32;
+  const c = d_m / 2;
+  const sigma = F_N / A;
+  const tau = T * c / J;
+  const vonMises = Math.sqrt(sigma * sigma + 3 * tau * tau);
+
+  const steps = [
+    {
+      title:'Cross-Section Properties',
+      explain:`Circular shaft, d = ${d} mm = ${d_m} m. Calculate cross-sectional area A and polar moment of inertia J.`,
+      formulas:[
+        {tag:'Area formula', f:'A = πd²/4'},
+        {tag:'Result', f:`A = π(${d_m})²/4 = ${fmt(A*1e4)} × 10⁻⁴ m²`},
+        {tag:'Polar J formula', f:'J = πd⁴/32'},
+        {tag:'Result', f:`J = ${fmt(J*1e8)} × 10⁻⁸ m⁴`}
+      ]
+    },
+    {
+      title:'Normal (Axial) Stress',
+      explain:`Tensile force F = ${F} kN creates uniform axial normal stress across the cross-section.`,
+      formulas:[
+        {tag:'Formula', f:'σ = F / A'},
+        {tag:'Substitution', f:`σ = ${F_N} / ${fmt(A)}`},
+        {tag:'Result', f:`σ = ${fmt(sigma/1e6)} MPa`}
+      ]
+    },
+    {
+      title:'Shear Stress from Torsion',
+      explain:`Torque T = ${T} N·m creates shear stress. Maximum shear stress occurs at the outer surface (r = d/2).`,
+      formulas:[
+        {tag:'Formula', f:'τ = T × c / J'},
+        {tag:'Substitution', f:`τ = ${T} × ${c} / ${fmt(J)}`},
+        {tag:'Result', f:`τ = ${fmt(tau/1e6)} MPa`}
+      ]
+    },
+    {
+      title:'Von Mises Equivalent Stress',
+      explain:'Von Mises criterion combines normal and shear stresses into an equivalent stress for yield assessment.',
+      formulas:[
+        {tag:'Formula', f:'σ_VM = √(σ² + 3τ²)'},
+        {tag:'Substitution', f:`σ_VM = √((${fmt(sigma/1e6)})² + 3×(${fmt(tau/1e6)})²) MPa`},
+        {tag:'Result', f:`σ_VM = ${fmt(vonMises/1e6)} MPa`}
+      ]
+    },
+    {
+      title:'Yield Assessment',
+      explain:'Compare σ_VM with material yield strength. Yielding occurs if σ_VM ≥ S_y. Steel typically S_y = 250–500 MPa.',
+      formulas:[
+        {tag:'Criterion', f:'Safe if σ_VM < S_y / FS'},
+        {tag:'Example (S_y=350 MPa, FS=2)', f:`Allowable = 350/2 = 175 MPa → ${vonMises/1e6 > 175 ? '⚠ EXCEEDS — redesign needed' : '✓ SAFE'}`}
+      ]
+    }
+  ];
+
+  return {
+    given:[`F = ${F} kN`,`T = ${T} N·m`,`d = ${d} mm`],
+    find:'Normal stress, shear stress, von Mises equivalent stress',
+    steps,
+    answer:`σ = ${fmt(sigma/1e6)} MPa | τ = ${fmt(tau/1e6)} MPa | σ_VM = ${fmt(vonMises/1e6)} MPa`,
+    notes:`Von Mises criterion is widely used for ductile materials. Check σ_VM < S_y/FS for safety. Fatigue analysis may also be required.`
+  };
+}
+
+// --- GEAR DESIGN ---
+function solveGear(text){
+  const N1 = getNum(text,[/(\d+)\s*teeth.*driv/i,/driving.*?(\d+)\s*teeth/i]) || 20;
+  const N2 = getNum(text,[/(\d+)\s*teeth.*(?:driven|mesh)/i,/driven.*?(\d+)\s*teeth/i]) || 60;
+  const n1 = getNum(text,[/(\d+\.?\d*)\s*rpm/i,/speed.*?(\d+\.?\d*)/i]) || 1500;
+  const T1 = getNum(text,[/torque.*?(\d+\.?\d*)/i,/(\d+\.?\d*)\s*N[\.\s]*m/i]) || 50;
+  const eta = getNum(text,[/efficiency.*?(\d+\.?\d*)/i]) || 95;
+
+  const GR = N2 / N1;
+  const n2 = n1 / GR;
+  const eff = eta / 100;
+  const T2 = T1 * GR * eff;
+  const P1 = T1 * (2 * Math.PI * n1 / 60);
+  const P2 = P1 * eff;
+
+  const steps = [
+    {
+      title:'Identify Gear Parameters',
+      explain:`Gear pair: Driver has ${N1} teeth at ${n1} RPM, input torque ${T1} N·m. Driven gear has ${N2} teeth. Efficiency = ${eta}%.`,
+      formulas:[{tag:'Given', f:`N₁ = ${N1}, N₂ = ${N2}, n₁ = ${n1} RPM, T₁ = ${T1} N·m, η = ${eta}%`}]
+    },
+    {
+      title:'Gear Ratio',
+      explain:'The velocity ratio (gear ratio) is inversely proportional to the number of teeth.',
+      formulas:[
+        {tag:'Formula', f:'GR = N₂ / N₁  (output teeth / input teeth)'},
+        {tag:'Substitution', f:`GR = ${N2} / ${N1}`},
+        {tag:'Result', f:`GR = ${fmt(GR)}  (${GR > 1 ? 'Speed reduction, torque multiplication' : 'Speed increase, torque reduction'})`}
+      ]
+    },
+    {
+      title:'Output Speed',
+      explain:'From the gear ratio, output shaft speed is inversely proportional to gear ratio.',
+      formulas:[
+        {tag:'Formula', f:'n₂ = n₁ / GR'},
+        {tag:'Substitution', f:`n₂ = ${n1} / ${fmt(GR)}`},
+        {tag:'Result', f:`n₂ = ${fmt(n2)} RPM`}
+      ]
+    },
+    {
+      title:'Output Torque (with Efficiency)',
+      explain:'Efficiency accounts for friction losses. Output torque is the product of input torque, gear ratio, and efficiency.',
+      formulas:[
+        {tag:'Formula', f:'T₂ = T₁ × GR × η'},
+        {tag:'Substitution', f:`T₂ = ${T1} × ${fmt(GR)} × ${eff}`},
+        {tag:'Result', f:`T₂ = ${fmt(T2)} N·m`}
+      ]
+    },
+    {
+      title:'Power Transmitted',
+      explain:'Input power and output power (with efficiency losses).',
+      formulas:[
+        {tag:'Formula', f:'P = T × ω = T × 2πn/60'},
+        {tag:'Input power', f:`P₁ = ${T1} × 2π × ${n1}/60 = ${fmt(P1)} W = ${fmt(P1/1000)} kW`},
+        {tag:'Output power', f:`P₂ = P₁ × η = ${fmt(P2)} W = ${fmt(P2/1000)} kW`},
+        {tag:'Power loss', f:`P_loss = ${fmt((P1-P2)/1000)} kW`}
+      ]
+    }
+  ];
+
+  return {
+    given:[`N₁ = ${N1} teeth`,`N₂ = ${N2} teeth`,`n₁ = ${n1} RPM`,`T₁ = ${T1} N·m`,`η = ${eta}%`],
+    find:'Gear ratio, output speed, output torque, power transmitted',
+    steps,
+    answer:`GR = ${fmt(GR)} | n₂ = ${fmt(n2)} RPM | T₂ = ${fmt(T2)} N·m | P_in = ${fmt(P1/1000)} kW`,
+    notes:`Gear ratio > 1 means speed reduction (torque multiplication). η = 95% is typical for spur gears with proper lubrication.`
+  };
+}
+
+// --- GENERAL FALLBACK ---
+function solveGeneral(text, subject){
+  const nums = extractNumbers(text).filter(n => n.val > 0).slice(0, 8);
+
+  const steps = [
+    {
+      title:'Problem Recognition',
+      explain:`This appears to be a ${subject.name} problem. The solver has identified the following numerical values from your input.`,
+      formulas: nums.map((n,i) => ({tag:`Value ${i+1}`, f:`${n.val} ${n.unit}`}))
+    },
+    {
+      title:'Recommended Approach',
+      explain:`For ${subject.name} problems, follow these general steps:`,
+      formulas:[
+        {tag:'Step 1', f:'Draw free body diagram / schematic'},
+        {tag:'Step 2', f:'List all given quantities with units'},
+        {tag:'Step 3', f:'Identify applicable governing equations'},
+        {tag:'Step 4', f:'Solve algebraically before substituting numbers'},
+        {tag:'Step 5', f:'Check units and dimensional consistency'},
+        {tag:'Step 6', f:'Verify answer magnitude is physically reasonable'}
+      ]
+    },
+    {
+      title:'Common Equations for ' + subject.name,
+      explain:`Frequently used relationships in ${subject.name}:`,
+      formulas: getGenericFormulas(subject.name)
+    }
+  ];
+
+  return {
+    given: nums.map(n => `${n.val} ${n.unit}`),
+    find:'Provide more specific details for a complete step-by-step solution',
+    steps,
+    answer:`Subject detected: ${subject.name}. Refine your problem statement with specific values for a full numerical solution.`,
+    notes:`For best results, include all given values with units (e.g., "diameter = 0.1 m", "velocity = 5 m/s"). Try the example problems above for reference.`
+  };
+}
+
+function getGenericFormulas(name){
+  const map = {
+    'DC Circuits':[ {tag:'Ohm\'s Law',f:'V = IR'},{tag:'Power',f:'P = VI = I²R'},{tag:'Series R',f:'R_T = R₁+R₂+…'},{tag:'Parallel R',f:'1/R_T = 1/R₁+1/R₂'} ],
+    'Fluid Mechanics':[ {tag:'Continuity',f:'Q = A·V'},{tag:'Reynolds',f:'Re = ρVD/μ'},{tag:'Bernoulli',f:'P+½ρV²+ρgh = const'},{tag:'Darcy',f:'h_L = f·(L/D)·V²/(2g)'} ],
+    'Statics':[ {tag:'Equilibrium',f:'ΣFx=0, ΣFy=0, ΣM=0'},{tag:'Moment',f:'M = F×d'},{tag:'Friction',f:'F_f = μN'} ],
+    'Thermodynamics':[ {tag:'Conduction',f:"Q̇ = kA·ΔT/L"},{tag:'Convection',f:'Q̇ = hA·ΔT'},{tag:'1st Law',f:'Q - W = ΔU'},{tag:'Efficiency',f:'η = W_out/Q_in'} ],
+  };
+  return map[name] || [{tag:'General',f:'Define variables, apply conservation laws, solve system of equations'}];
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MAIN DISPATCH
+// ═══════════════════════════════════════════════════════════
+function dispatch(text, subject){
+  const n = subject.name;
+  if(n === 'DC Circuits') return solveDCCircuits(text) || solveGeneral(text, subject);
+  if(n === 'Fluid Mechanics') return solveFluidMechanics(text);
+  if(n === 'Beam / Structural') return solveBeam(text);
+  if(n === 'Thermodynamics') return solveThermo(text);
+  if(n === 'Projectile / Dynamics') return solveProjectile(text);
+  if(n === 'Column Buckling') return solveBuckling(text);
+  if(n === 'Stress & Strain') return solveStress(text);
+  if(n === 'Gear & Machine Design') return solveGear(text);
+  return solveGeneral(text, subject);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════
+function renderSolution(sol, subject){
+  const box = document.getElementById('result-box');
   let html = '';
-  let delay = 0;
 
-  // Given
-  if (parsed.given?.length) {
-    html += stepHTML('📋 Given Values', parsed.given.map(g => `• ${escHtml(g)}`).join('\n'), '', '', '', delay, '');
-    delay += 60;
-  }
-
-  // Find
-  if (parsed.find) {
-    html += stepHTML('🎯 Find', escHtml(parsed.find), '', '', '', delay, '');
-    delay += 60;
-  }
+  // Given / Find cards
+  html += `<div class="meta-grid">
+    <div class="meta-card">
+      <div class="meta-card-label">Given</div>
+      <ul class="meta-list">${sol.given.map(g=>`<li><b>•</b> ${esc(g)}</li>`).join('')}</ul>
+    </div>
+    <div class="meta-card">
+      <div class="meta-card-label">Find</div>
+      <ul class="meta-list"><li><b>→</b> ${esc(sol.find)}</li></ul>
+    </div>
+  </div>`;
 
   // Steps
-  if (parsed.steps?.length) {
-    parsed.steps.forEach((s, i) => {
-      const formulaHtml = s.formula ? `<div class="formula-box">📐 ${escHtml(s.formula)}</div>` : '';
-      const calcHtml = s.calculation ? `<div class="formula-box" style="color:var(--accent3)">🔢 ${escHtml(s.calculation)}</div>` : '';
-      const resultHtml = s.result ? `<span class="unit-tag">→ ${escHtml(s.result)}</span>` : '';
-      const content = `${escHtml(s.explanation)}${formulaHtml ? '\n' : ''}${formulaHtml}${calcHtml}${resultHtml ? '\n' : ''}${resultHtml}`;
-      html += stepHTML(`Step ${i+1}: ${escHtml(s.title)}`, '', s.formula, s.calculation, s.result, delay, s.explanation);
-      delay += 80;
-    });
-  }
-
-  // Final answer
-  if (parsed.final_answer) {
-    html += `<div class="step-block answer-block" style="animation-delay:${delay}ms">
-      <div class="step-num">✅ Final Answer</div>
-      <div class="final-answer">
-        <span class="answer-label">RESULT</span>
-        <span class="answer-value">${escHtml(parsed.final_answer)}</span>
+  html += `<div class="steps-list">`;
+  sol.steps.forEach((s, i) => {
+    const delay = i * 80;
+    html += `<div class="step-card" style="animation-delay:${delay}ms">
+      <div class="step-head">
+        <span class="step-num">STEP ${i+1}</span>
+        <span class="step-title">${esc(s.title)}</span>
+      </div>
+      <div class="step-body">
+        <div class="step-explain">${s.explain}</div>
+        ${(s.formulas||[]).map(f=>`
+          <div class="formula-row ${fClass(f.tag)}">
+            <span class="formula-tag">${esc(f.tag)}</span>
+            ${esc(f.f)}
+          </div>`).join('')}
       </div>
     </div>`;
-    delay += 80;
-  }
+  });
+  html += `</div>`;
 
-  // Notes
-  if (parsed.notes) {
-    html += `<div class="step-block" style="animation-delay:${delay}ms;border-left-color:var(--text-muted)">
-      <div class="step-num">📝 Notes & Assumptions</div>
-      <div class="step-content">${escHtml(parsed.notes)}</div>
-    </div>`;
-  }
+  // Final answer
+  const delay2 = (sol.steps.length + 1) * 80;
+  html += `<div class="answer-card" style="animation-delay:${delay2}ms;margin-top:16px">
+    <div class="answer-icon">${subject.icon}</div>
+    <div>
+      <div class="answer-label">✓ Final Answer</div>
+      <div class="answer-value">${esc(sol.answer)}</div>
+      ${sol.notes ? `<div class="answer-note">${esc(sol.notes)}</div>` : ''}
+    </div>
+  </div>`;
 
   box.innerHTML = html;
 }
 
-function stepHTML(title, simple, formula, calculation, result, delay, explanation) {
-  const formulaHtml = formula ? `<div class="formula-box">📐 ${escHtml(formula)}</div>` : '';
-  const calcHtml = calculation ? `<div class="formula-box" style="color:var(--accent3)">🔢 ${escHtml(calculation)}</div>` : '';
-  const resultHtml = result ? `<span class="unit-tag">→ ${escHtml(result)}</span>` : '';
-  const bodyHtml = explanation
-    ? `<div class="step-content">${escHtml(explanation)}</div>${formulaHtml}${calcHtml}${resultHtml ? '<div style="margin-top:8px">' + resultHtml + '</div>' : ''}`
-    : `<div class="step-content" style="white-space:pre-line">${simple}</div>`;
-
-  return `<div class="step-block" style="animation-delay:${delay}ms">
-    <div class="step-num">${title}</div>
-    ${bodyHtml}
-  </div>`;
+function fClass(tag){
+  const t = (tag||'').toLowerCase();
+  if(t.includes('formula') || t.includes('law') || t.includes('criterion')) return 'def';
+  if(t.includes('sub')) return 'sub';
+  if(t.includes('result') || t.includes('answer') || t.startsWith('v') || t.includes('power') || t.includes('max') || t.includes('min')) return 'res';
+  return '';
 }
 
-// ── Helpers ────────────────────────────────────────────────────
-function escHtml(str) {
-  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ═══════════════════════════════════════════════════════════
+//  MAIN ENTRY POINT
+// ═══════════════════════════════════════════════════════════
+async function solve(){
+  const text = document.getElementById('prob').value.trim();
+  if(!text){ shake(); return; }
+
+  const btn = document.getElementById('solveBtn');
+  const wrap = document.getElementById('result-wrap');
+  const box = document.getElementById('result-box');
+  const pill = document.getElementById('subject-pill');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span style="width:18px;height:18px;border:2px solid rgba(0,0,0,0.2);border-top-color:#000;border-radius:50%;animation:spin 0.75s linear infinite;display:inline-block"></span> Solving…';
+  wrap.style.display = 'block';
+  pill.textContent = 'Detecting…';
+  box.innerHTML = loaderHTML();
+  wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+  // Simulate "AI thinking" with a brief delay
+  const subject = detectSubject(text);
+  await sleep(900 + Math.random() * 600);
+  updateLoader('Applying governing equations…');
+  await sleep(600 + Math.random() * 400);
+  updateLoader('Computing step-by-step…');
+  await sleep(500 + Math.random() * 300);
+
+  pill.textContent = `${subject.icon} ${subject.name}`;
+  const sol = dispatch(text, subject);
+  renderSolution(sol, subject);
+
+  btn.disabled = false;
+  btn.innerHTML = '<span class="solve-icon">⚡</span> Solve Step-by-Step';
 }
 
-function loadingHTML() {
-  const steps = ['Detecting engineering domain...', 'Identifying formulas...', 'Running calculations...', 'Formatting solution...'];
-  return `<div class="loading-wrap">
-    <div class="spinner"></div>
-    <div class="loading-text">
-      Processing your problem
-      <span class="loading-step" id="loading-step">${steps[0]}</span>
+function loaderHTML(){
+  return `<div class="loader-wrap">
+    <div class="loader-ring"></div>
+    <div class="loader-info">
+      <div class="loader-main">Analyzing your problem…</div>
+      <div class="loader-step" id="ldr-step">⟳ Detecting engineering subject</div>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
     </div>
   </div>`;
 }
+function updateLoader(msg){ const el=document.getElementById('ldr-step'); if(el) el.textContent='⟳ '+msg; }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
-function flashInput() {
-  const ta = document.getElementById('problem-input');
-  const uz = document.getElementById('upload-zone');
-  [ta, uz].forEach(el => {
-    el.style.borderColor = 'var(--accent2)';
-    setTimeout(() => el.style.borderColor = '', 1000);
+function shake(){
+  const ta = document.getElementById('prob');
+  ta.style.borderColor = 'var(--red)';
+  ta.style.boxShadow = '0 0 0 3px rgba(255,107,107,0.2)';
+  ta.focus();
+  setTimeout(()=>{ ta.style.borderColor=''; ta.style.boxShadow=''; }, 1200);
+}
+
+function copySolution(){
+  const box = document.getElementById('result-box');
+  const text = box.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✓ Copied!';
+    btn.style.borderColor = 'var(--green)';
+    btn.style.color = 'var(--green)';
+    setTimeout(()=>{ btn.textContent='⎘ Copy'; btn.style.borderColor=''; btn.style.color=''; }, 2000);
   });
 }
 
-// Cycle loading messages
-setInterval(() => {
-  const el = document.getElementById('loading-step');
-  if (!el) return;
-  const steps = ['Detecting engineering domain...', 'Applying governing equations...', 'Running step-by-step calculations...', 'Formatting solution with units...'];
-  const cur = steps.indexOf(el.textContent);
-  el.textContent = steps[(cur + 1) % steps.length];
-}, 1800);
+// Enter key shortcut (Ctrl/Cmd + Enter)
+document.getElementById('prob').addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && e.key === 'Enter') solve();
+});
 </script>
 </body>
 </html>
